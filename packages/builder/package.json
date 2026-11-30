@@ -45,7 +45,7 @@
     "eslint": "^8.56.0",
     "eslint-plugin-html": "^7.1.0",
     "ts-toolbelt": "^9.6.0",
-    "typescript": "^5.4.0",
+    "typescript": "^7.0.2",
     "vitest": "^1.2.0"
   }
 }

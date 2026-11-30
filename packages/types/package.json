@@ -29,7 +29,7 @@
     "bun-types": "^1.0.2",
     "eslint": "^8.56.0",
     "home-assistant-js-websocket": "^8.2.0",
-    "typescript": "^5.4.0"
+    "typescript": "^7.0.2"
   },
   "peerDependencies": {
     "home-assistant-js-websocket": "^8.2.0"
