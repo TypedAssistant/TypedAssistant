@@ -1,5 +1,11 @@
 # @typed-assistant/utils
 
+## 0.0.23
+
+### Patch Changes
+
+- Generate types more accurately.
+
 ## 0.0.22
 
 ### Patch Changes

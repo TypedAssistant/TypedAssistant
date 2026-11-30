@@ -25,6 +25,7 @@ export type MDINames = Register extends {
   ? TMDINames
   : MDINamesDefault
 
-export type GetEntityIdType<TEntityType extends string> = {
-  [K in EntityId]: K extends `${TEntityType}.${string}` ? K : never
-}[EntityId]
+export type GetEntityIdType<TEntityType extends string> =
+  string extends EntityId
+    ? `${TEntityType}.${string}`
+    : Extract<EntityId, `${TEntityType}.${string}`>

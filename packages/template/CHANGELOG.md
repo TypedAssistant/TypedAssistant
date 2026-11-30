@@ -1,5 +1,16 @@
 # @typed-assistant/template
 
+## 0.0.121
+
+### Patch Changes
+
+- Updated dependencies
+  - @typed-assistant/types@0.0.31
+  - @typed-assistant/utils@0.0.23
+  - @typed-assistant/connection@0.0.33
+  - @typed-assistant/react@0.0.52
+  - @typed-assistant/builder@0.0.100
+
 ## 0.0.120
 
 ### Patch Changes

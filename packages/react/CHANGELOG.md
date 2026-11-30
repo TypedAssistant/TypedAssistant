@@ -1,5 +1,13 @@
 # @typed-assistant/react
 
+## 0.0.52
+
+### Patch Changes
+
+- Updated dependencies
+  - @typed-assistant/utils@0.0.23
+  - @typed-assistant/connection@0.0.33
+
 ## 0.0.51
 
 ### Patch Changes

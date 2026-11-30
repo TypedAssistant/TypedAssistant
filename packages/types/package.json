@@ -1,6 +1,6 @@
 {
   "name": "@typed-assistant/types",
-  "version": "0.0.30",
+  "version": "0.0.31",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/TypedAssistant/TypedAssistant.git",

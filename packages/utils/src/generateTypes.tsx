@@ -1,6 +1,7 @@
 import { logger } from "@typed-assistant/logger"
 import { getHassAPI } from "./getHassAPI"
 import { withErrorHandling } from "./withErrorHandling"
+import { renderEntityIdType } from "./renderEntityIdType"
 import { inferArrayExampleType } from "./inferArrayExampleType"
 import { $ } from "bun"
 import {
@@ -36,7 +37,7 @@ type HassService = Omit<HassServiceOrig, "fields" | "target"> & {
       required: boolean
     }
   }
-  target: {
+  target?: {
     entity?: { integration?: string; domain?: string[] }[]
   }
 }
@@ -53,12 +54,7 @@ async function generateEntityIdType(count = 0): Promise<void> {
     )
   }
 
-  const entityIds = data.map(({ entity_id }) => entity_id).sort()
-  const tsFile = `
-export type GeneratedEntityId =
-  | ${entityIds.map((id) => `"${id}"`).join("\n  | ")}
-  `.trimStart()
-
+  const tsFile = renderEntityIdType(data.map(({ entity_id }) => entity_id))
   const relativePath = "./src/.gen/EntityId.ts"
   await writeFileSync(relativePath, tsFile, {
     success: "Successfully generated entity IDs",
@@ -79,14 +75,32 @@ async function generateServicesType(count = 0): Promise<void> {
   }
 
   const tsFile = `
-import type { GetEntityIdType } from "@typed-assistant/types"
+import type { EntityId, GetEntityIdType } from "@typed-assistant/types"
 export type GeneratedServices = {
   ${data
     .map(
       ({ domain, services }) => `${domain}: {
     ${Object.entries(services)
-      .map(
-        ([service, { fields, target }]) => `${service}: {
+      .map(([service, { fields, target }]) => {
+        const domains =
+          target?.entity?.flatMap(({ domain }) => domain ?? []) ?? []
+        const entityType = domains.length
+          ? `GetEntityIdType<${domains.map((domain) => JSON.stringify(domain)).join(" | ")}>`
+          : "EntityId"
+        const targetFields = target
+          ? [
+              ...("entity_id" in fields
+                ? []
+                : [`entity_id?: ${entityType} | ${entityType}[]`]),
+              ...["device_id", "area_id", "floor_id", "label_id"]
+                .filter((key) => !(key in fields))
+                .map((key) => `${key}?: string | string[]`),
+            ]
+          : []
+        if (!Object.keys(fields).length && !targetFields.length) {
+          return `${service}: Record<string, never>`
+        }
+        return `${service}: {
         ${Object.entries(fields)
           .map(
             ([service, { description, example, required, selector }]) =>
@@ -118,18 +132,9 @@ export type GeneratedServices = {
               }`,
           )
           .join("\n\t\t\t\t")}
-          ${
-            target?.entity?.[0]?.domain
-              ? `entity_id: GetEntityIdType<${target?.entity?.[0]?.domain
-                  ?.map((domain) => `"${domain}"`)
-                  .join("|")}> | GetEntityIdType<${target?.entity?.[0]?.domain
-                  ?.map((domain) => `"${domain}"`)
-                  .join("|")}>[]`
-              : ""
-          }
-        [key: string]: unknown
-      }`,
-      )
+          ${targetFields.join("\n          ")}
+      }`
+      })
       .join("\n\t\t")}
   }`,
     )
