@@ -1,5 +1,12 @@
 # @typed-assistant/connection
 
+## 0.0.34
+
+### Patch Changes
+
+- Updated dependencies
+  - @typed-assistant/utils@0.0.24
+
 ## 0.0.33
 
 ### Patch Changes

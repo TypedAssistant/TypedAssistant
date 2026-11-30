@@ -1,5 +1,11 @@
 # @typed-assistant/utils
 
+## 0.0.24
+
+### Patch Changes
+
+- Generate top-level service payload keys for fields in Home Assistant UI groups, including the four-channel `rgbw_color` tuple for `light.turn_on`.
+
 ## 0.0.23
 
 ### Patch Changes

@@ -2,6 +2,7 @@ import { logger } from "@typed-assistant/logger"
 import { getHassAPI } from "./getHassAPI"
 import { withErrorHandling } from "./withErrorHandling"
 import { renderEntityIdType } from "./renderEntityIdType"
+import { flattenServiceFields, type ServiceFields } from "./flattenServiceFields"
 import { inferArrayExampleType } from "./inferArrayExampleType"
 import { $ } from "bun"
 import {
@@ -27,16 +28,7 @@ export const generateTypes = async (options?: GenerateMDITypeOptions) =>
   ])
 
 type HassService = Omit<HassServiceOrig, "fields" | "target"> & {
-  fields: {
-    [key: string]: HassServiceOrig["fields"][string] & {
-      selector: {
-        entity?: { domain: string }
-        object?: unknown
-        select?: { options?: { value: string }[] | string[] }
-      }
-      required: boolean
-    }
-  }
+  fields: ServiceFields
   target?: {
     entity?: { integration?: string; domain?: string[] }[]
   }
@@ -81,7 +73,8 @@ export type GeneratedServices = {
     .map(
       ({ domain, services }) => `${domain}: {
     ${Object.entries(services)
-      .map(([service, { fields, target }]) => {
+      .map(([service, { fields: definitions, target }]) => {
+        const fields = flattenServiceFields(definitions)
         const domains =
           target?.entity?.flatMap(({ domain }) => domain ?? []) ?? []
         const entityType = domains.length
